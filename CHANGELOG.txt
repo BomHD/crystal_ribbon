@@ -1,0 +1,26 @@
+Crystal Ribbon v3
+- หน้าเว็บมี 2 โหมดตาม config.js: โหมดทดลอง / โหมดใช้งานจริง (Supabase Auth + Database + Storage + API ชำระเงิน)
+- ลบบัญชี Admin และรหัสผ่านที่ฝังใน HTML; โหมดทดลองให้สร้าง Admin ทดลองเองครั้งแรก
+- ใช้ค่าสถานะเดียวกับฐานข้อมูล (active / reserved / sold / hidden) และรองรับสถานะ reserved, refunded
+- รูปสินค้าอัปโหลดเข้า Supabase Storage; bucket จำกัด 8 MB และ JPG/PNG/WebP
+- การส่งมอบ: Admin ส่งเองทางช่องทางติดต่อ; ลูกค้ากรอกช่องทางติดต่อตอนสั่งซื้อ; ตารางตั้งค่าร้านใน Supabase
+- Admin เปลี่ยนสถานะได้เฉพาะ paid -> processing -> completed (บังคับที่ RLS); paid ตั้งได้จาก backend เท่านั้น
+- backend: จองสินค้า 15 นาที (RESERVE_MINUTES), QR หมดอายุพร้อมการจอง, ย้อนกลับเมื่อสร้างออเดอร์/ชำระเงินล้มเหลว,
+  ตัวกวาดทุก 1 นาที ปล่อยสินค้าค้าง, จัดการกรณีจ่ายหลังหมดเวลา (re-lock หรือแจ้งให้คืนเงิน)
+- เพิ่ม DEPLOY.md
+
+Crystal Ribbon v2
+- เปลี่ยนเป็นร้านค้า Admin-only seller; ไม่มีระบบสมัครผู้ขาย
+- เพิ่มบัญชีทดสอบ Admin และระบบลูกค้าในโหมด local prototype
+- เพิ่ม Admin product CRUD, image upload, status management
+- เพิ่ม customer order history และ Admin order management
+- เพิ่ม Supabase schema + RLS + Storage policy สำหรับระบบจริง
+- เพิ่ม backend starter สำหรับ Omise PromptPay และ webhook verification
+- Payment Gateway ยังไม่ active จนกว่าจะตั้งค่าบัญชีและ deploy backend จริง
+
+v3.1
+- Admin แก้ข้อความและสีได้จากแผง "ข้อความและสี" (เก็บใน store_settings.site_content / localStorage ในโหมดทดลอง)
+- เพิ่ม content.js ให้แก้ข้อความและสีในไฟล์เองได้; ต้องรัน schema.sql ใหม่ในโหมดใช้งานจริง
+- รูปสินค้าใหญ่สุด 8 MB (ต้องรัน schema.sql ใหม่); เอาตัวเลือก "ไอคอนตัวแทน" ออกจากฟอร์มสินค้า
+- แก้รูปสินค้าทับชื่อ/ราคา/สถานะบนการ์ด; หน้ารายละเอียดแสดงรูปเต็มไม่ถูกตัด
+- ลบการ์ด WELCOME TO ออกจากหน้าแรก

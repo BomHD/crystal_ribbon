@@ -1,0 +1,9 @@
+{
+  "name": "crystal-ribbon-store",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "vercel dev", "start": "node server/local.mjs" },
+  "dependencies": { "@supabase/supabase-js": "^2.90.0", "cors": "^2.8.5", "dotenv": "^16.4.7", "express": "^4.21.2" },
+  "engines": { "node": ">=20" }
+}
