@@ -137,18 +137,18 @@ function placeOrder(id){let u=current();if(!u){closeModal();openAuth();toast('�
   if(LIVE)liveCheckoutForm(p);else {toast('โหมดทดลองไม่สามารถจองสินค้าจริงได้ กรุณาตั้งค่า Supabase เพื่อเปิดร้าน');}
 }
 function liveCheckoutForm(p){
-  showModal(`<h3>${esc(p.name)}</h3><p>ราคา <b>${priceInline(p)}</b></p><form class="formstack" onsubmit="liveCheckout(event,'${p.id}')"><div><label>LINE ID หรือช่องทางติดต่อ</label><input class="field" id="buyerContact" required minlength="3" maxlength="100" placeholder="เช่น LINE: yourid"></div><button class="btn primary" id="checkoutBtn">ยืนยันสั่งซื้อและจองสินค้า</button></form><p class="help">เมื่อกดยืนยัน ระบบจะจองสินค้าให้ทันที จากนั้นเปิด LINE เพื่อคุยกับแอดมินและตกลงรายละเอียดการซื้อขาย</p>`,'CHECKOUT')}
+  showModal(`<h3>${esc(p.name)}</h3><p>ราคา <b>${priceInline(p)}</b></p><form class="formstack" onsubmit="liveCheckout(event,'${p.id}')"><button class="btn primary" id="checkoutBtn">ยืนยันสั่งซื้อและจองสินค้า</button></form><p class="help">เมื่อกดยืนยัน ระบบจะจองสินค้าให้ทันที จากนั้นเปิด LINE เพื่อคุยกับแอดมินและตกลงรายละเอียดการซื้อขาย</p>`,'CHECKOUT')}
 async function liveCheckout(e,id){e.preventDefault();
-  const contact=document.querySelector('#buyerContact').value.trim(),btn=document.querySelector('#checkoutBtn');
+  const btn=document.querySelector('#checkoutBtn');
   btn.disabled=true;
   try{
     const {data:{session}}=await sb.auth.getSession();
     if(!session){toast('กรุณาเข้าสู่ระบบใหม่');btn.disabled=false;return}
-    const r=await fetch((CFG.API_BASE||'').replace(/\/$/,'')+'/api/checkout/request',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({productId:id,buyerContact:contact})});
+    const r=await fetch((CFG.API_BASE||'').replace(/\/$/,'')+'/api/checkout/request',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({productId:id})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.orderNumber){toast((j.error||'สั่งซื้อไม่สำเร็จ')+' (HTTP '+r.status+')');btn.disabled=false;await liveSync();return}
     const product=db.products.find(x=>x.id===id);
-    const message=`สวัสดี สนใจสั่งซื้อไอดี ${product?.name||'สินค้า'}\nเลขคำสั่งซื้อ: ${j.orderNumber}\nราคา: ${money(j.price||priceNow(product)||0)}\nช่องทางติดต่อ: ${contact}\nรบกวนแจ้งขั้นตอนการซื้อขายด้วย`;
+    const message=`สวัสดี สนใจสั่งซื้อไอดี ${product?.name||'สินค้า'}\nเลขคำสั่งซื้อ: ${j.orderNumber}\nราคา: ${money(j.price||priceNow(product)||0)}\nรบกวนแจ้งขั้นตอนการซื้อขายด้วย`;
     showModal(`<h3>จองสำเร็จ!</h3><p>เลขคำสั่งซื้อ <b>${esc(j.orderNumber)}</b></p><div class="alert">กดปุ่มด้านล่างเพื่อเปิด LINE แล้วส่งข้อความหาแอดมิน เพื่อคุยรายละเอียดต่อ</div><button class="btn primary" style="width:100%;margin-top:12px" onclick="openOrderLine('${encodeURIComponent(message)}')">เปิด LINE เพื่อคุยกับแอดมิน ↗</button>`,'RESERVED');
     await liveSync();
   }catch(err){console.error(err);toast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง');btn.disabled=false}
