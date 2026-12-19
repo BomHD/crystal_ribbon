@@ -229,7 +229,7 @@ function renderAdminOrders(){let el=document.querySelector('#adminOrders');if(!e
     const warn='';
     const tool=LIVE?liveStatusTool(o):`<select class="field" style="width:auto;padding:7px" onchange="setOrderStatus('${o.id}',this.value)">${Object.entries(orderStatus).map(([k,v])=>`<option value="${k}" ${k===o.status?'selected':''}>${v}</option>`).join('')}</select>`;
     return `<div class="orderrow"><div class="grow"><b>${esc(o.id)} · ${esc(name)}</b><small>${o.items.map(i=>esc(i.name)).join(', ')} · ${money(o.total)} · ${new Date(o.created).toLocaleString('th-TH')}${contact}</small>${warn}</div><div class="order-tools">${tool}</div></div>`}).join(''):'<div class="empty">ยังไม่มีคำสั่งซื้อ</div>'}
-async function setOrderStatus(id,status){if(!isAdmin())return;let o=db.orders.find(x=>x.id===id);if(!o)return;
+async function setOrderStatus(id,status){if(!isAdmin())return;let o=db.orders.find(x=>x.id===id||x.uuid===id);if(!o)return;
   if(LIVE){try{const {data:{session}}=await sb.auth.getSession();const r=await fetch((CFG.API_BASE||'').replace(/\/$/,'')+'/api/orders/'+encodeURIComponent(o.uuid)+'/status',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({status})});const j=await r.json().catch(()=>({}));if(!r.ok){toast(j.error||'อัปเดตสถานะไม่สำเร็จ');await liveSync();return}await liveSync();toast('อัปเดตสถานะคำสั่งซื้อแล้ว');}catch(e){toast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')}return}
   o.status=status;save();renderAdminOrders();toast('อัปเดตสถานะคำสั่งซื้อแล้ว')}
 document.querySelector('#settingsForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return;
