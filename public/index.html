@@ -146,7 +146,7 @@ async function liveCheckout(e,id){e.preventDefault();
     if(!session){toast('กรุณาเข้าสู่ระบบใหม่');btn.disabled=false;return}
     const r=await fetch((CFG.API_BASE||'').replace(/\/$/,'')+'/api/checkout/request',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({productId:id,buyerContact:contact})});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.orderNumber){toast(j.error||'สั่งซื้อไม่สำเร็จ');btn.disabled=false;await liveSync();return}
+    if(!r.ok||!j.orderNumber){toast((j.error||'สั่งซื้อไม่สำเร็จ')+' (HTTP '+r.status+')');btn.disabled=false;await liveSync();return}
     const product=db.products.find(x=>x.id===id);
     const message=`สวัสดี สนใจสั่งซื้อไอดี ${product?.name||'สินค้า'}\nเลขคำสั่งซื้อ: ${j.orderNumber}\nราคา: ${money(j.price||priceNow(product)||0)}\nช่องทางติดต่อ: ${contact}\nรบกวนแจ้งขั้นตอนการซื้อขายด้วย`;
     showModal(`<h3>จองสำเร็จ!</h3><p>เลขคำสั่งซื้อ <b>${esc(j.orderNumber)}</b></p><div class="alert">กดปุ่มด้านล่างเพื่อเปิด LINE แล้วส่งข้อความหาแอดมิน เพื่อคุยรายละเอียดต่อ</div><button class="btn primary" style="width:100%;margin-top:12px" onclick="openOrderLine('${encodeURIComponent(message)}')">เปิด LINE เพื่อคุยกับแอดมิน ↗</button>`,'RESERVED');
