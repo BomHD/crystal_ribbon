@@ -39,7 +39,7 @@ app.post('/api/checkout/request',requireUser,async(req,res)=>{
     const productId=String(req.body?.productId||'');
     if(!UUID_RE.test(productId)) return res.status(400).json({error:'Invalid product.'});
     const buyerContact=String(req.body?.buyerContact||'').trim();
-    if(buyerContact.length<3||buyerContact.length>100||/[\u0000-\u001f]/.test(buyerContact)) return res.status(400).json({error:'กรุณากรอกช่องทางติดต่อ 3-100 ตัวอักษร'});
+    if(buyerContact&&(buyerContact.length<3||buyerContact.length>100||/[\u0000-\u001f]/.test(buyerContact))) return res.status(400).json({error:'ช่องทางติดต่อต้องยาว 3-100 ตัวอักษร'});
     const {data:profile,error:profileError}=await adminDb.from('profiles').select('role').eq('id',req.user.id).single();
     if(profileError||!profile||profile.role==='admin') return res.status(403).json({error:'Customer account required.'});
     const {data:product,error:productError}=await adminDb.from('products').select('id,name,price_satang,sale_price_satang,status').eq('id',productId).single();
@@ -55,7 +55,7 @@ app.post('/api/checkout/request',requireUser,async(req,res)=>{
     if(!claimed) return res.status(409).json({error:'สินค้านี้ถูกจองโดยลูกค้าคนอื่นแล้ว'});
     claimedProductId=productId;
     const orderNumber=`CR-${Date.now()}-${Math.random().toString(36).slice(2,7).toUpperCase()}`;
-    const {data:order,error:orderError}=await adminDb.from('orders').insert({order_number:orderNumber,buyer_id:req.user.id,total_satang:unit,status:'reserved',buyer_contact:buyerContact}).select('id').single();
+    const {data:order,error:orderError}=await adminDb.from('orders').insert({order_number:orderNumber,buyer_id:req.user.id,total_satang:unit,status:'reserved',buyer_contact:buyerContact||null}).select('id').single();
     if(orderError) throw orderError;
     const {error:itemError}=await adminDb.from('order_items').insert({order_id:order.id,product_id:product.id,product_name:product.name,unit_price_satang:unit,quantity:1});
     if(itemError) { await adminDb.from('orders').delete().eq('id',order.id); throw itemError; }
