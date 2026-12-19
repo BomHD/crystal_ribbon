@@ -187,3 +187,11 @@ for delete to authenticated using (bucket_id = 'product-images' and public.is_ad
 
 -- After signing up your real owner account in Supabase Auth, promote it once:
 -- update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR-OWNER-EMAIL');
+
+-- ===== v3.3: ราคาลด + ชื่อเล่นไม่ซ้ำ (รันซ้ำได้) =====
+alter table public.products add column if not exists sale_price_satang bigint;
+alter table public.products drop constraint if exists products_sale_price_valid;
+alter table public.products add constraint products_sale_price_valid
+  check (sale_price_satang is null or (sale_price_satang > 0 and sale_price_satang < price_satang));
+create unique index if not exists profiles_display_name_ci_key on public.profiles (lower(display_name));
+notify pgrst, 'reload schema';
