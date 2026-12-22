@@ -27,6 +27,11 @@ function toast(t){let el=document.querySelector('#toast');el.textContent=t;el.cl
 function showModal(html,ey='CRYSTAL RIBBON'){document.querySelector('#modalEyebrow').textContent=ey;document.querySelector('#modalContent').innerHTML=html;document.querySelector('#modalbg').classList.add('show')}
 let payTimer=null,payPoll=null;
 function stopPay(){clearInterval(payTimer);clearInterval(payPoll);payTimer=payPoll=null}
+function zoomImage(b){const d=document.createElement('div');d.className='zoombg';
+  d.innerHTML='<img alt="รูปสินค้าขนาดใหญ่"><button type="button" class="close zoomclose">ปิด ✕</button>';
+  const img=d.querySelector('img');img.src=b.parentElement.querySelector('img').src;
+  img.onclick=()=>{d.classList.toggle('big');d.scrollLeft=(d.scrollWidth-d.clientWidth)/2};
+  d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)}
 function closeModal(){stopPay();document.querySelector('#modalbg').classList.remove('show')}
 const stText=s=>({active:T('stActive'),reserved:T('stReserved'),sold:T('stSold'),hidden:'ซ่อน'}[s]||s);
 const orderStatus={reserved:'จองแล้ว · รอติดต่อ',negotiating:'กำลังคุยรายละเอียด',processing:'กำลังดำเนินการ',completed:'ส่งมอบแล้ว',cancelled:'ยกเลิก'};
@@ -69,7 +74,7 @@ function render(){if(ADMIN){if(isAdmin()){renderAdminProducts();renderAdminOrder
   document.querySelector('#soldSection').hidden=!sold.length;
   document.querySelector('#soldProducts').innerHTML=sold.map(productCard).join('');}
 function productDetail(id){let p=db.products.find(x=>x.id===id);if(!p)return;
-  showModal(`<div class="modalimg">${p.image?`<img src="${esc(p.image)}">`:esc(p.art||'💎')}</div><h3>${esc(p.name)}</h3><p><b>เกม:</b> ${esc(p.game)}<br><b>รายละเอียด:</b><br>${esc(p.details||'-').replace(/\n/g,'<br>')}<br><b>สถานะ:</b> ${stText(p.status)}</p><div class="modalprice">${priceHtml(p)}</div><button class="btn primary" style="width:100%" ${p.status!=='active'?'disabled':''} onclick="placeOrder('${p.id}')">${p.status==='active'?esc(T('btnBuy')):(p.status==='reserved'?'มีคนจองสินค้านี้อยู่':'สินค้าขายแล้ว')}</button>`,'PRODUCT DETAILS')}
+  showModal(`<div class="modalimg">${p.image?`<img src="${esc(p.image)}"><button type="button" class="zoombtn" onclick="zoomImage(this)">⤢ ขยายรูป</button>`:esc(p.art||'💎')}</div><h3>${esc(p.name)}</h3><p><b>เกม:</b> ${esc(p.game)}<br><b>รายละเอียด:</b><br>${esc(p.details||'-').replace(/\n/g,'<br>')}<br><b>สถานะ:</b> ${stText(p.status)}</p><div class="modalprice">${priceHtml(p)}</div><button class="btn primary" style="width:100%" ${p.status!=='active'?'disabled':''} onclick="placeOrder('${p.id}')">${p.status==='active'?esc(T('btnBuy')):(p.status==='reserved'?'มีคนจองสินค้านี้อยู่':'สินค้าขายแล้ว')}</button>`,'PRODUCT DETAILS')}
 
 /* ---------- สมัคร / เข้าสู่ระบบ ---------- */
 const loginForm=()=>`<form class="formstack" onsubmit="login(event)"><div><label>อีเมลหรือชื่อเล่น</label><input class="field" type="text" id="authEmail" autocapitalize="none" autocomplete="username" required></div><div><label>รหัสผ่าน</label><input class="field" type="password" id="authPass" required></div><button class="btn primary">เข้าสู่ระบบ</button></form>`;
