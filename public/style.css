@@ -41,3 +41,6 @@
 #adminArea .adminlayout{grid-template-columns:1fr}
 #addBtn{width:100%;margin-bottom:14px;padding:13px}
 #imagePreview{display:block;max-width:100%;max-height:220px;margin:8px 0;border-radius:11px}
+
+.brand .logo{height:56px;width:auto;display:block}
+@media(max-width:820px){.brand .logo{height:50px}}
