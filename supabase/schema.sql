@@ -240,3 +240,30 @@ revoke all on function public.submit_review(uuid, text) from public, anon;
 grant execute on function public.submit_review(uuid, text) to authenticated;
 grant execute on function public.public_reviews() to anon, authenticated;
 notify pgrst, 'reload schema';
+
+-- ===== คะแนนรีวิว 1-5 ดาว (รันซ้ำได้; รีวิวเดิมไม่มีคะแนน และไม่ถูกนำมาคิดค่าเฉลี่ย) =====
+alter table public.reviews add column if not exists rating smallint check (rating between 1 and 5);
+
+create or replace function public.submit_review(p_order_id uuid, p_body text, p_rating int)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_rating is null or p_rating not between 1 and 5 then
+    raise exception 'invalid rating';
+  end if;
+  perform public.submit_review(p_order_id, p_body);
+  update public.reviews set rating = p_rating where order_id = p_order_id and buyer_id = auth.uid();
+end;
+$$;
+
+create or replace function public.public_reviews_rated()
+returns table (masked_name text, body text, created_at timestamptz, rating smallint, total bigint, average numeric)
+language sql stable security definer set search_path = public as $$
+  select left(p.display_name, least(2, greatest(char_length(p.display_name) - 1, 1))) || '***',
+    r.body, r.created_at, r.rating, count(*) over (), avg(r.rating) over ()
+  from public.reviews r join public.profiles p on p.id = r.buyer_id
+  where r.approved order by r.created_at desc limit 200;
+$$;
+revoke all on function public.submit_review(uuid, text, int) from public, anon;
+grant execute on function public.submit_review(uuid, text, int) to authenticated;
+grant execute on function public.public_reviews_rated() to anon, authenticated;
+notify pgrst, 'reload schema';
