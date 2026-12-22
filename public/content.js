@@ -27,19 +27,17 @@ window.CR_CONTENT = {
     "stSold": "ขายแล้ว"
   },
   "colors": {
-    "bg": "#fbf9ff",
-    "panel": "#ffffff",
-    "panel2": "#f7f2ff",
-    "line": "#e9e1f2",
-    "text": "#342941",
-    "muted": "#82788e",
-    "accent1": "#9c7be0",
-    "accent2": "#e8b5d0",
-    "pink": "#c58db8",
-    "heroA": "#8263ca",
-    "heroB": "#ce83b2",
-    "mint": "#32896d",
-    "price": "#7657ae",
-    "glow": "#f0e9fb"
+    "bg": "#0b0a12",
+    "panel": "#14121e",
+    "panel2": "#1c1929",
+    "line": "#302a42",
+    "text": "#f7f3ff",
+    "muted": "#aaa2bd",
+    "accent1": "#9c74ef",
+    "accent2": "#e1a2e5",
+    "pink": "#f3a6dc",
+    "mint": "#8ce2c7",
+    "price": "#c9b4ff",
+    "glow": "#39265b"
   }
 };
