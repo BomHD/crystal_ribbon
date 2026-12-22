@@ -195,3 +195,48 @@ alter table public.products add constraint products_sale_price_valid
   check (sale_price_satang is null or (sale_price_satang > 0 and sale_price_satang < price_satang));
 create unique index if not exists profiles_display_name_ci_key on public.profiles (lower(display_name));
 notify pgrst, 'reload schema';
+
+-- ===== รีวิวจากลูกค้าที่ได้รับสินค้าแล้ว (รันซ้ำได้) =====
+create table if not exists public.reviews (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null unique references public.orders(id) on delete cascade,
+  buyer_id uuid not null references public.profiles(id) on delete cascade,
+  body text not null check (char_length(body) between 5 and 500),
+  approved boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.reviews enable row level security;
+revoke all on public.reviews from anon, authenticated;
+grant select on public.reviews to authenticated;
+grant update (approved) on public.reviews to authenticated;
+drop policy if exists "reviews: own or admin read" on public.reviews;
+create policy "reviews: own or admin read" on public.reviews
+for select to authenticated using (buyer_id = (select auth.uid()) or public.is_admin());
+drop policy if exists "reviews: admin update" on public.reviews;
+create policy "reviews: admin update" on public.reviews
+for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+-- เขียนรีวิวได้เฉพาะเจ้าของคำสั่งซื้อที่ส่งมอบแล้ว 1 คำสั่งซื้อต่อ 1 รีวิว
+create or replace function public.submit_review(p_order_id uuid, p_body text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from public.orders
+    where id = p_order_id and buyer_id = auth.uid() and status = 'completed') then
+    raise exception 'order not eligible';
+  end if;
+  insert into public.reviews (order_id, buyer_id, body) values (p_order_id, auth.uid(), trim(p_body));
+end;
+$$;
+
+-- หน้าร้านอ่านได้เฉพาะรีวิวที่อนุมัติแล้ว และได้เฉพาะชื่อที่ปิดบางส่วน
+create or replace function public.public_reviews()
+returns table (masked_name text, body text, created_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select left(p.display_name, least(2, greatest(char_length(p.display_name) - 1, 1))) || '***', r.body, r.created_at
+  from public.reviews r join public.profiles p on p.id = r.buyer_id
+  where r.approved order by r.created_at desc limit 50;
+$$;
+revoke all on function public.submit_review(uuid, text) from public, anon;
+grant execute on function public.submit_review(uuid, text) to authenticated;
+grant execute on function public.public_reviews() to anon, authenticated;
+notify pgrst, 'reload schema';
