@@ -11,8 +11,12 @@ document.querySelector('#pimage').addEventListener('change',e=>{let file=e.targe
   let reader=new FileReader();reader.onload=()=>{pendingImage=reader.result;document.querySelector('#imageHint').textContent='เลือกรูปแล้ว: '+file.name};reader.readAsDataURL(file)});
 function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;
   if(p.status==='reserved'){toast('มีลูกค้าจองสินค้านี้อยู่ จึงแก้ไขไม่ได้ จนกว่าจะยกเลิกหรือปิดคำสั่งซื้อ');return}
-  document.querySelector('#editId').value=p.id;document.querySelector('#pname').value=p.name;document.querySelector('#pgame').value=p.game;document.querySelector('#pprice').value=p.price;document.querySelector('#psale').value=p.sale!=null?p.sale:'';document.querySelector('#pstatus').value=p.status;document.querySelector('#pdetails').value=p.details;pendingImage='';pendingFile=null;document.querySelector('#pimage').value='';document.querySelector('#imageHint').textContent=p.image?'มีรูปเดิมแล้ว (เลือกไฟล์ใหม่เพื่อแทนที่)':'ไม่เลือกรูปภาพจะแสดงไอคอนเริ่มต้น';document.querySelector('#productFormTitle').textContent='แก้ไขสินค้า';document.querySelector('#productForm').scrollIntoView({behavior:'smooth'})}
-function resetProductForm(){document.querySelector('#productForm').reset();document.querySelector('#editId').value='';pendingImage='';pendingFile=null;document.querySelector('#productFormTitle').textContent='เพิ่มสินค้าใหม่';document.querySelector('#imageHint').textContent='ไม่เลือกรูปภาพจะแสดงไอคอนเริ่มต้น'}
+  document.querySelector('#editId').value=p.id;document.querySelector('#pname').value=p.name;document.querySelector('#pgame').value=p.game;document.querySelector('#pprice').value=p.price;document.querySelector('#psale').value=p.sale!=null?p.sale:'';document.querySelector('#pstatus').value=p.status;document.querySelector('#pdetails').value=p.details;pendingImage='';pendingFile=null;document.querySelector('#pimage').value='';document.querySelector('#imageHint').textContent=p.image?'มีรูปเดิมแล้ว (เลือกไฟล์ใหม่เพื่อแทนที่)':'ไม่เลือกรูปภาพจะแสดงไอคอนเริ่มต้น';document.querySelector('#productFormTitle').textContent='แก้ไขสินค้า';showPreview(p.image);showProductForm(true)}
+function showPreview(src){const i=document.querySelector('#imagePreview');i.hidden=!src;if(src)i.src=src;else i.removeAttribute('src')}
+function showProductForm(on){document.querySelector('#productPanel').hidden=!on;document.querySelector('#addBtn').hidden=on;if(on)document.querySelector('#productPanel').scrollIntoView({behavior:'smooth'})}
+function openProductForm(){resetProductForm();const last=db.products.slice().sort((a,b)=>b.created-a.created)[0];if(last)document.querySelector('#pgame').value=last.game;showProductForm(true)}
+document.querySelector('#pimage').addEventListener('change',e=>{const f=e.target.files[0];showPreview(f?URL.createObjectURL(f):'')});
+function resetProductForm(){showProductForm(false);showPreview('');document.querySelector('#productForm').reset();document.querySelector('#editId').value='';pendingImage='';pendingFile=null;document.querySelector('#productFormTitle').textContent='เพิ่มสินค้าใหม่';document.querySelector('#imageHint').textContent='ไม่เลือกรูปภาพจะแสดงไอคอนเริ่มต้น'}
 async function deleteProduct(id){if(!isAdmin()||!confirm('ยืนยันลบสินค้านี้?'))return;
   if(LIVE){const p=db.products.find(x=>x.id===id);
     if(p?.status==='reserved'){toast('มีลูกค้าจองสินค้านี้อยู่ จึงลบไม่ได้ จนกว่าจะปิดคำสั่งซื้อ');return}
@@ -62,8 +66,8 @@ async function setOrderStatus(id,status){if(!isAdmin())return;let o=db.orders.fi
   if(LIVE){try{const {data:{session}}=await sb.auth.getSession();const r=await fetch((CFG.API_BASE||'').replace(/\/$/,'')+'/api/orders/'+encodeURIComponent(o.uuid)+'/status',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({status})});const j=await r.json().catch(()=>({}));if(!r.ok){toast(j.error||'อัปเดตสถานะไม่สำเร็จ');await liveSync();return}await liveSync();toast('อัปเดตสถานะคำสั่งซื้อแล้ว');}catch(e){toast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้')}return}
   o.status=status;save();renderAdminOrders();toast('อัปเดตสถานะคำสั่งซื้อแล้ว')}
 document.querySelector('#settingsForm').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return;
-  const s={name:document.querySelector('#storeName').value.trim()||'Crystal Ribbon',game:document.querySelector('#mainGame').value.trim(),contact:document.querySelector('#contact').value.trim()};
-  if(LIVE){const {error}=await sb.from('store_settings').update({store_name:s.name,main_game:s.game,contact:s.contact,updated_at:new Date().toISOString()}).eq('id',true);
+  const s={contact:document.querySelector('#contact').value.trim()};
+  if(LIVE){const {error}=await sb.from('store_settings').update({contact:s.contact,updated_at:new Date().toISOString()}).eq('id',true);
     if(error){toast('บันทึกการตั้งค่าไม่สำเร็จ');return}await liveSync();toast('บันทึกการตั้งค่าร้านแล้ว');return}
   db.settings={...db.settings,...s};save();toast('บันทึกการตั้งค่าร้านแล้ว')});
 function resetDemoData(){localStorage.removeItem(KEY);db=structuredClone(seed);init();toast('รีเซ็ตข้อมูลตัวอย่างแล้ว')}

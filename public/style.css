@@ -31,3 +31,13 @@
 .zoombg img{width:100%;height:auto;margin:auto;flex:none;cursor:zoom-in}
 .zoombg.big img{width:250%;cursor:zoom-out}
 .zoomclose{position:fixed;top:12px;right:12px}
+#adminArea .sectionhead{flex-direction:column;align-items:stretch;gap:10px}
+#adminArea .sectionhead .actions{display:grid;grid-template-columns:1fr 1fr}
+#adminArea .sectionhead .btn{text-align:center;text-decoration:none}
+#adminArea .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#adminArea .tab{min-height:44px}
+#adminArea .tab:first-child{grid-column:1/-1}
+#adminArea .tab.active{border-color:var(--accent1);background:var(--panel2);color:var(--text);font-weight:800}
+#adminArea .adminlayout{grid-template-columns:1fr}
+#addBtn{width:100%;margin-bottom:14px;padding:13px}
+#imagePreview{display:block;max-width:100%;max-height:220px;margin:8px 0;border-radius:11px}

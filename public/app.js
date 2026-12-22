@@ -51,7 +51,7 @@ function init(){
   fillSettingsForm();updateNav();render();
 }
 function loadScript(src){return new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=fail;document.head.appendChild(s)})}
-function fillSettingsForm(){applyContent();if(!ADMIN)return;document.querySelector('#storeName').value=db.settings.name||'Crystal Ribbon';document.querySelector('#mainGame').value=db.settings.game||'';document.querySelector('#contact').value=db.settings.contact||''}
+function fillSettingsForm(){applyContent();if(!ADMIN)return;document.querySelector('#contact').value=db.settings.contact||''}
 function toggleMenu(){const m=document.querySelector('#navMenu'),b=document.querySelector('#menuBtn'),o=m.classList.toggle('open');b.setAttribute('aria-expanded',String(o))}
 document.addEventListener('click',e=>{const m=document.querySelector('#navMenu');if(!m||!m.classList.contains('open')||e.target.closest('#menuBtn'))return;m.classList.remove('open');document.querySelector('#menuBtn').setAttribute('aria-expanded','false')});
 function updateNav(){if(ADMIN){gate();return}let u=current();document.querySelector('#navMenu').classList.toggle('in',!!u);document.querySelector('#who').textContent=u?u.name+(u.role==='admin'?' · Admin':''):'';document.querySelector('#authBtn').textContent=u?'ออกจากระบบ':'เข้าสู่ระบบ';document.querySelector('#authBtn').onclick=u?logout:openAuth;document.querySelector('#adminBtn').hidden=!isAdmin();document.querySelector('#ordersBtn').hidden=true}
